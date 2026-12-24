@@ -18,7 +18,7 @@ bus.emit(eventName, payload)
 |---|---|---|
 | `input:action` | `{ action, pressed }` | Input |
 | `player:shoulderCheck` | `{ active: boolean }` | 玩家控制器 |
-| `ball:touched` | `{ by: playerId, type: 'dribble'\|'pass'\|'shot'\|'skill' }` | Ball 🔲 |
+| `ball:touched` | `{ by: playerId, type: 'dribble'\|'pass'\|'shot'\|'skill' }` | Ball ✅ |
 | `ball:outOfPlay` | `{ position, lastTouchBy, kind: 'throwIn'\|'goalKick'\|'corner' }` | 比賽規則 🔲 |
 | `match:goal` | `{ team: 'home'\|'away', scorer: playerId }` | 比賽規則 🔲 |
 | `match:clock` | `{ gameMinute, half }` | GameClock 🔲 |
@@ -51,7 +51,7 @@ player.isShoulderChecking
 player.scanCount       // 本場觀察後方次數
 ```
 
-## 4. Ball（`src/ball/ball.js`）🔲 — 指派 Codex（T-002）
+## 4. Ball（`src/ball/ball.js`）✅（T-002，PR #1）
 
 ```js
 const ball = new Ball(scene);
@@ -61,7 +61,8 @@ ball.velocity          // THREE.Vector3
 ball.spin              // THREE.Vector3（角速度，用於弧線）
 ball.owner             // playerId | null（帶球中的球員）
 ball.kick({ by, direction, power, lift, curl, type })
-//   direction: 水平單位向量；power: 0–1；lift: 0–1；curl: -1–1；type 見 ball:touched
+//   direction: 水平單位向量；power: 0–1；lift: 0–1；type 見 ball:touched
+//   curl: -1–1。正值 = 從上往下看逆時針偏轉 = 從踢球者的角度往左彎；負值往右彎
 ball.attachTo(playerId, getFootPosition)   // 進入帶球狀態
 ball.release()
 ball.reset(position)
