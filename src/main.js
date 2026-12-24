@@ -1,3 +1,5 @@
+import { Ball } from './ball/ball.js';
+import { PHYSICS } from './config/physics.js';
 import * as THREE from 'three';
 import { PITCH } from './config/pitch.js';
 import { Input } from './core/input.js';
@@ -33,14 +35,7 @@ scene.add(sun);
 createPitch(scene, PITCH);
 addSkyline(scene);
 
-// 佔位球：T-002 會換成 Ball 類
-const placeholderBall = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.11, 2),
-  new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }),
-);
-placeholderBall.position.set(0, 0.11, 0);
-placeholderBall.castShadow = true;
-scene.add(placeholderBall);
+const ball = new Ball(scene);
 
 // 佔位球員：讓「觀察後方」有東西可看。T-006 會換成 AI 球員
 addPlaceholderPlayers(scene);
@@ -55,6 +50,13 @@ const player = new FirstPersonController(camera, input, {
 // ---------- HUD 與暫停 ----------
 const hud = createHud(document.body, { onStart: () => input.requestLock() });
 let paused = true;
+// T-002 臨時測試鍵，正式傳射接入後移除。
+window.addEventListener('keydown', (event) => {
+  if (paused || event.repeat || event.code !== 'KeyK') return;
+  const direction = camera.getWorldDirection(new THREE.Vector3());
+  direction.setY(0).normalize();
+  ball.kick({ by: player.id, direction, ...PHYSICS.testKick });
+});
 document.addEventListener('pointerlockchange', () => {
   paused = !input.locked;
   hud.setPaused(paused);
@@ -74,6 +76,7 @@ function frame(time) {
   const dt = Math.min(timer.getDelta(), 0.05);
   if (!paused) {
     player.update(dt);
+    ball.update(dt);
   }
   input.endFrame();
   renderer.render(scene, camera);
